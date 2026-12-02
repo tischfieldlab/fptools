@@ -10,6 +10,7 @@ import numpy as np
 from .common import DataTypeAdaptor
 from .session import Session
 
+
 class FindDLCBlocks:
     def __init__(self, model_name: Optional[list[str]] = None, filtered_only: bool = True):
         """Initialize this TDT-DLC Data Locator.
@@ -44,7 +45,7 @@ class FindDLCBlocks:
                 # Search for the regex pattern within the filename
                 if pattern.search(file_path.name):
                     matched_dirs.add(file_path.parent)
-                    
+
         dlc_blocks = [str(d) for d in list(matched_dirs)]
 
         items_out = []
@@ -56,6 +57,7 @@ class FindDLCBlocks:
             items_out.append(adapt)
 
         return items_out
+
 
 class DLCLoader:
     def __init__(self, model_name: Optional[list[str]] = None, filtered_only: bool = True) -> None:

@@ -7,7 +7,6 @@ from matplotlib.axes import Axes
 
 from fptools.io import Session
 
-
 SignalList = list["str"]
 PairedSignalList = list[tuple[str, str]]
 

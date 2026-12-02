@@ -13,6 +13,7 @@ from .session import Session, Signal
 from .tdt import TDT_EXCLUDE_STREAMS, TDTLoader
 from .dlc import DLCLoader
 
+
 def has_neighboring_dlc_h5(tbk) -> bool:
     """Checks if the TBK file has a neighboring H5 file that looks like a DLC data output.
 

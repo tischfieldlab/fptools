@@ -126,9 +126,9 @@ def _parse_line(line: str):
     # if there are no matches
     return None, None
 
-class MALoader:
 
-    
+class MALoader:
+  
     # def __init__(
     #     self,
     #     exclude_epocs: Optional[list[str]] = None,
@@ -136,8 +136,7 @@ class MALoader:
     # ) -> None:
     #     """Initialize this MALoader."""
     #     self.exclude_epocs = exclude_epocs or []
-    #     self.exclude_scalars = exclude_scalars or []
-    
+    #     self.exclude_scalars = exclude_scalars or []  
 
     def __call__(self, session: Session, path: str) -> Session:
         """Data Loader for MA blocks.
@@ -150,8 +149,7 @@ class MALoader:
             Session object with data added
         """
         MPCDateStringRe = re.compile(r"\s*(?P<hour>[0-9]+):(?P<minute>[0-9]{2}):(?P<second>[0-9]{2})")
-
-        
+       
         # find the med associates .txt file
         found_files = list(glob.glob(os.path.join(path, "**", "*.txt"), recursive=True))
         filtered = list(filter(is_file_ma, found_files))
@@ -196,7 +194,9 @@ class MALoader:
                         hour, min, sec = [int(date_match.group(g)) for g in ["hour", "minute", "second"]]
                         session.metadata["EndTime"] = datetime.time(hour, min, sec)
                         # date should be already read
-                        session.metadata["EndDateTime"] = datetime.datetime.combine(session.metadata["EndDate"], session.metadata["EndTime"])
+                        session.metadata["EndDateTime"] = datetime.datetime.combine(
+                            session.metadata["EndDate"], session.metadata["EndTime"]
+                        )
 
                 # extract Subject
                 if key == "Subject":
@@ -299,9 +299,7 @@ def parse_ma_session(session: Session, path: str) -> Session:
                     hour, min, sec = [int(date_match.group(g)) for g in ["hour", "minute", "second"]]
                     session.metadata["EndTime"] = datetime.time(hour, min, sec)
                     # date should be already read
-                    session.metadata["EndDateTime"] = datetime.datetime.combine(
-                        session.metadata["EndDate"], session.metadata["EndTime"]
-                    )
+                    session.metadata["EndDateTime"] = datetime.datetime.combine(session.metadata["EndDate"], session.metadata["EndTime"])
 
             # extract Subject
             if key == "Subject":

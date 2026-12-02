@@ -19,7 +19,6 @@ import pandas as pd
 
 from .signal import Signal
 
-
 FieldList = Union[Literal["all"], list[str]]
 
 
@@ -172,7 +171,6 @@ class Session(object):
             print(buffer)
             return None
 
-
     def add_epoc(self, arr: np.ndarray, name: str, overwrite: bool = False) -> None:
         """Add epoc data to this Session.
 
@@ -184,11 +182,11 @@ class Session(object):
         """
         if name in self.epocs and not overwrite:
             raise KeyError(f"Key `{name}` already exists in analysis data!")
-               
+         
         if isinstance(arr, np.ndarray):
             if arr.ndim != 1:
                 raise ValueError(f"Epoc data must be 1-dimensional, but has {arr.ndim} dimensions.")
-                   
+                               
             self.epocs[name] = arr
 
         else:
@@ -277,17 +275,6 @@ class Session(object):
         if name in self.dlc and not overwrite:
             raise KeyError(f"Key `{name}` already exists in data!")
         
-        # if isinstance(dlc, pd.DataFrame):
-        #     dlc.columns = dlc.columns.to_flat_index()
-
-        #     string_cols = dlc.select_dtypes(include=['str']).columns
-        #     for col in string_cols:
-        #         dlc[col] = dlc[col].astype(np.bytes_).astype('S50')
-
-        #     nparray = dlc.to_records(index=False)
-        #     self.dlc[name] = nparray
-        
-        # elif isinstance(dlc, np.ndarray):
         self.dlc[name] = dlc
         
         # else:
@@ -310,22 +297,22 @@ class Session(object):
 
     def add_analysis(self, arr: np.ndarray, name: str, overwrite: bool = False) -> None:
         """Add analysis data to this Session.
-        
+
         Raises an error if the new analysis data name already exists and `overwrite` is not True.
-        
+
         Args:
             analysis: 1D numpy array of analysis data
             overwrite: if True, allow overwriting a pre-existing analysis with the same name, if False, will raise error instead
         """
         if name in self.analysis and not overwrite:
             raise KeyError(f"Key `{name}` already exists in analysis data!")
-        
+               
         if isinstance(arr, np.ndarray):
             if arr.ndim != 1:
                 raise ValueError(f"Analysis array must be 1-dimensional, but has {arr.ndim} dimensions.")
-            
+                
             self.analysis[name] = arr
-        
+
         else:
             raise TypeError("Invalid `arr` argument data type. Supported data types are numpy arrays.")
     
@@ -346,31 +333,31 @@ class Session(object):
 
     def add_misc(self, data: Any, name: str, overwrite: bool = False) -> None:
         """Add Misc item to this Session
-        
+
         Raises an error if the new misc ite, already exists and `overwrite` is not True.
-        
+
         Args:
             data: misc item
             overwrite: if True, allow overwriting a pre-existing misc item with the same name, if False, will raise error instead
         """
         if name in self.misc and not overwrite:
             raise KeyError(f"Key `{name}` already exists in misc items!")
-        
+               
         else:
             self.misc[name] = data
-    
+
     def rename_misc(self, old_name: str, new_name: str) -> None:
         """Rename a misc item, from `old_name` to `new_name`.
-        
+
         Raises an error if the new analysis array name already exists.
-        
+
         Args:
             old_name: the current name for the misc item
             new_name: the new name for the misc item
         """
         if new_name in self.misc:
             raise KeyError(f"Key `{new_name} already exists in misc items!")
-        
+               
         self.misc[new_name] = self.misc[old_name]
         self.misc.pop(old_name)
 
@@ -457,7 +444,7 @@ class Session(object):
             df = pd.DataFrame(data_list[id])
         else:
             raise TypeError("Invalid `id` argument data type. Supported data identifier types are str and int.")
-        
+         
         df[df.select_dtypes(include="object").columns] = df.select_dtypes(include="object").map(decode_byteseq)
 
         return df
@@ -499,7 +486,7 @@ class Session(object):
         df = pd.DataFrame(data)
 
         return df
-    
+        
     def misc_dataframe(self, id: str) -> pd.DataFrame:
         """Fetch misc data as a pandas dataframe.
         Args:
@@ -513,7 +500,7 @@ class Session(object):
 
         else:
             raise TypeError("Only numpy arrays can be loaded as a pandas DataFrame.")
-        
+               
         df[df.select_dtypes(include="object").columns] = df.select_dtypes(include="object").map(decode_byteseq)
 
         return df
@@ -644,7 +631,7 @@ class Session(object):
                     # for col in string_cols:
                     #     dlc[col] = dlc[col].astype(np.bytes_).astype('S50')
                     nparray = dlc.to_records(index=False)
-                    h5.create_dataset(f"/dlc/{k}", data=nparray)    
+                    h5.create_dataset(f"/dlc/{k}", data=nparray)   
                 elif isinstance(dlc, np.ndarray):
                     h5.create_dataset(f"/dlc/{k}", data=dlc)
 
@@ -665,7 +652,7 @@ class Session(object):
                         dlc[col] = dlc[col].apply(lambda x: ",".join(map(str, x)) if isinstance(x, (list, tuple)) else x)
 
                     for col in dlc.select_dtypes(include="object").columns:
-                        dlc[col] = dlc[col].astype(np.bytes_).astype("S50")                  
+                        dlc[col] = dlc[col].astype(np.bytes_).astype("S50")               
                     # string_cols = [col for col in dlc.columns if isinstance(dlc[col].iloc[2], str)]
                     # for col in string_cols:
                     #     misc[col] = misc[col].astype(np.bytes_).astype('S50')
@@ -697,7 +684,7 @@ class Session(object):
                     meta_group[k].attrs["type"] = "datetime"
                 elif isinstance(v, datetime.date):
                     meta_group[k] = v.isoformat()
-                    meta_group[k].attrs["type"] = "str"                
+                    meta_group[k].attrs["type"] = "str"            
                 elif isinstance(v, datetime.time):
                     meta_group[k] = v.isoformat()
                     meta_group[k].attrs["type"] = "str"
@@ -1027,10 +1014,10 @@ class SessionCollection(list[Session]):
             List of Signals, each corresponding to a single session
         """
         return [item.signals[name] for item in self if name in item.signals]
-    
+      
     def add_epoc(self, name: str, epoc_func: Callable[[Session], np.ndarray]) -> None:
         """Apply an epoc function to each session in this collection, adding the results to each session's epocs attribute.
-        
+
         Args:
             name: Name of the new analysis data key
             epoc_func: callable accepting a single session and returning a 1d numpy array
@@ -1102,69 +1089,30 @@ class SessionCollection(list[Session]):
     
     def analysis_dataframe(self, include_analysis: FieldList = "all", include_meta: FieldList = "all") -> pd.DataFrame:
         """Produce a dataframe with analysis data and metadata across all sessions in this collection.
-        
+
         Args:
             include_analysis: list of analysis names to include in the dataframe. Special str "all" is also accepted
             include_meta: list of metadata fields to include in the dataframe. Special str "all" is also accepted
-            
+
         Returns:
             DataFrame with analysis data from across this collection
         """
         dfs = [session.analysis_dataframe(include_analysis=include_analysis, include_meta=include_meta) for session in self]
         return pd.concat(dfs).reset_index(drop=True)
-    
+       
     def add_analysis(self, name: str, analysis: Callable[[Session], np.ndarray]) -> None:
         """Apply an analysis function to each session in this collection, adding the results to each session's analysis attribute.
-        
+
         Args:
             name: Name of the new analysis data key
             analysis: callable accepting a single session and returning a 1d numpy array
         """
         for session in self:
             session.add_analysis(analysis(session), name)
-
-    # def run_analysis(self, analysis: Callable[[Session], Session], max_workers: Optional[int] = None) -> "SessionCollection":
-    #     """Run an analysis function on each session in this collection and return a new SessionCollection.
-
-    #     Args:
-    #         analysis: callable accepting a single session with optional additional keyword arguments and returning a new session
-    #         max_workers: number of workers in the process pool for running analysis. If None, defaults to the number of CPUs on the machine.
-        
-    #     Returns:
-    #         a new `SessionCollection` containing results of `analysis`
-        
-    #     """
-    #     futures: dict[Future[Session], str] = {}
-    #     context = multiprocessing.get_context("spawn")
-    #     max_tasks_per_child = 1
-
-    #     sc = SessionCollection()
-
-    #     with ProcessPoolExecutor(max_workers=max_workers, mp_context=context, max_tasks_per_child=max_tasks_per_child) as executor:
-
-    #         # iterate over all Sessions in the SessionCollection
-
-    #         for s in self:
-
-    #             # submit the task to the pool
-    #             f = executor.submit(analysis, s)
-    #             futures[f] = s.metadata["blockname"]
-            
-    #         # compile the new SessionCollection
-    #         for f in tqdm(as_completed(futures), total=len(futures)):
-    #             try:
-    #                 sc.append(f.result())
-    #             except Exception as e:
-    #                 tqdm.write(
-    #                     f'Problem running analysis at "{futures[f]}":\n{traceback.format_exc()}\nThe session will be missing from the resultant SessionCollection!\n'
-    #                 )
-    #                 pass
-        
-    #     return sc
     
     def run_analysis(
-            self, analysis: Callable[[Session], Session], max_workers: Optional[int] = None, analysis_kwargs: Optional[dict] = None
-        ) -> "SessionCollection":
+        self, analysis: Callable[[Session], Session], max_workers: Optional[int] = None, analysis_kwargs: Optional[dict] = None
+    ) -> "SessionCollection":
         """Run an analysis function on each session in this collection and return a new SessionCollection.
 
         Args:
@@ -1205,7 +1153,7 @@ class SessionCollection(list[Session]):
                         f'Problem running analysis at "{futures[f]}":\n{traceback.format_exc()}\nThe session will be missing from the resultant SessionCollection!\n'
                     )
                     pass
-                       
+
         return sc
 
     def map(self, action: Callable[[Session], Session]) -> "SessionCollection":
@@ -1230,7 +1178,7 @@ class SessionCollection(list[Session]):
 
         Returns:
             Aggregated `Signal`
-        """    
+        """
         signals = [s for s in self.get_signal(name) if s.nobs > 0]
         if len(signals) <= 0:
             raise ValueError("No signals were passed!")
