@@ -41,9 +41,9 @@ def empty_df() -> pd.DataFrame:
     """
     return pd.DataFrame()
 
+
 def decode_byteseq(x):
-    """Decode an object encoded by utf-8.
-    """
+    """Decode an object encoded by utf-8."""
     if isinstance(x, bytes):
         try:
             return ast.literal_eval(x.decode("utf-8"))
@@ -52,18 +52,18 @@ def decode_byteseq(x):
                 return x.decode("utf-8")
     else:
         return x
-    
+
+
 def remove_non_letters(text: str) -> str:
     """Remove all non-letter characters from a string
-    
+
     Args:
         text: str to process
-        
+
     Returns:
         str containing only non-letter characters"""
-    # [^a-zA-Z] matches any character not in the range a-z or A-Z
-    # It replaces the matched characters with an empty string ''
-    return re.sub(r'[^a-zA-Z]', '', text)
+
+    return re.sub(r"[^a-zA-Z]", "", text)
 
 
 class Session(object):
@@ -78,8 +78,12 @@ class Session(object):
         self.epocs: dict[str, np.ndarray] = defaultdict(empty_array)  # epocs are numpy arrays, default to empty array
         self.scalars: dict[str, np.ndarray] = defaultdict(empty_array)  # scalars are numpy arrays, default to empty array
         self.dlc: dict[str, np.ndarray] = defaultdict(empty_array)  # dlc data are structured numpy arrays, default to empty array
-        self.analysis: dict[str, np.ndarray] = defaultdict(empty_array) # analysis data are strictly 1d numpy arrays, default to empty array
-        self.misc: dict[str, Any] = {}  # WARNING: careful what datatypes stored in misc, some datatypes will not play well with saving into an hdf5
+        self.analysis: dict[str, np.ndarray] = defaultdict(
+            empty_array
+        )  # analysis data are strictly 1d numpy arrays, default to empty array
+        self.misc: dict[str, Any] = (
+            {}
+        )  # WARNING: careful what datatypes stored in misc, some datatypes will not play well with saving into an hdf5
 
     def describe(self, as_str: bool = False) -> Union[str, None]:
         """Describe this session.
@@ -110,8 +114,8 @@ class Session(object):
                 buffer += f"        num_events = {v.shape}\n"
                 if len(v) >= 2:
                     buffer += f"        avg_rate = {datetime.timedelta(seconds=np.diff(v)[0])}\n"
-                buffer += f"        earliest = {datetime.timedelta(seconds=v[0])}\n"
-                buffer += f"        latest = {datetime.timedelta(seconds=v[-1])}\n"
+                    buffer += f"        earliest = {datetime.timedelta(seconds=v[0])}\n"
+                    buffer += f"        latest = {datetime.timedelta(seconds=v[-1])}\n"
         else:
             buffer += "    < No Epocs Available >\n"
         buffer += "\n"
@@ -167,25 +171,26 @@ class Session(object):
         else:
             print(buffer)
             return None
-        
+
+
     def add_epoc(self, arr: np.ndarray, name: str, overwrite: bool = False) -> None:
         """Add epoc data to this Session.
-        
+
         Raises an error if the new epoc name already exists and `overwrite` is not True.
-        
+
         Args:
             epoc: 1D numpy array of epoc timestamps
             overwrite: if True, allow overwriting a pre-existing epoc with the same name, if False, will raise error instead
         """
         if name in self.epocs and not overwrite:
             raise KeyError(f"Key `{name}` already exists in analysis data!")
-        
+               
         if isinstance(arr, np.ndarray):
             if arr.ndim != 1:
                 raise ValueError(f"Epoc data must be 1-dimensional, but has {arr.ndim} dimensions.")
-            
+                   
             self.epocs[name] = arr
-        
+
         else:
             raise TypeError("Invalid `arr` argument data type. Supported data types are numpy arrays.")
 
@@ -449,11 +454,11 @@ class Session(object):
             df = pd.DataFrame(self.dlc[id])
         elif isinstance(id, int):
             data_list = list(self.dlc.values())
-            df =  pd.DataFrame(data_list[id])
+            df = pd.DataFrame(data_list[id])
         else:
             raise TypeError("Invalid `id` argument data type. Supported data identifier types are str and int.")
         
-        df[df.select_dtypes(include='object').columns] = df.select_dtypes(include='object').map(decode_byteseq)
+        df[df.select_dtypes(include="object").columns] = df.select_dtypes(include="object").map(decode_byteseq)
 
         return df
 
@@ -488,7 +493,7 @@ class Session(object):
                 else:
                     obsn = 1
                     for value in v:
-                        data.append({**meta, "metric": k, "obs": int(obsn),"value": value})
+                        data.append({**meta, "metric": k, "obs": int(obsn), "value": value})
                         obsn += 1
 
         df = pd.DataFrame(data)
@@ -509,7 +514,7 @@ class Session(object):
         else:
             raise TypeError("Only numpy arrays can be loaded as a pandas DataFrame.")
         
-        df[df.select_dtypes(include='object').columns] = df.select_dtypes(include='object').map(decode_byteseq)
+        df[df.select_dtypes(include="object").columns] = df.select_dtypes(include="object").map(decode_byteseq)
 
         return df
 
@@ -630,11 +635,11 @@ class Session(object):
                 if isinstance(dlc, pd.DataFrame):
                     dlc.columns = dlc.columns.to_flat_index()
 
-                    for col in dlc.select_dtypes(include='object').columns:
-                        dlc[col] = dlc[col].apply(lambda x: ','.join(map(str, x)) if isinstance(x, (list, tuple)) else x)
+                    for col in dlc.select_dtypes(include="object").columns:
+                        dlc[col] = dlc[col].apply(lambda x: ",".join(map(str, x)) if isinstance(x, (list, tuple)) else x)
 
-                    for col in dlc.select_dtypes(include='object').columns:
-                        dlc[col] = dlc[col].astype(np.bytes_).astype('S50')
+                    for col in dlc.select_dtypes(include="object").columns:
+                        dlc[col] = dlc[col].astype(np.bytes_).astype("S50")
                     # string_cols = [col for col in dlc.columns if isinstance(dlc[col].iloc[2], str)]
                     # for col in string_cols:
                     #     dlc[col] = dlc[col].astype(np.bytes_).astype('S50')
@@ -656,11 +661,11 @@ class Session(object):
                     misc.columns = misc.columns.to_flat_index()
                     misc.rename(mapper=remove_non_letters, axis=1)
 
-                    for col in dlc.select_dtypes(include='object').columns:
-                        dlc[col] = dlc[col].apply(lambda x: ','.join(map(str, x)) if isinstance(x, (list, tuple)) else x)
+                    for col in dlc.select_dtypes(include="object").columns:
+                        dlc[col] = dlc[col].apply(lambda x: ",".join(map(str, x)) if isinstance(x, (list, tuple)) else x)
 
-                    for col in dlc.select_dtypes(include='object').columns:
-                        dlc[col] = dlc[col].astype(np.bytes_).astype('S50')                  
+                    for col in dlc.select_dtypes(include="object").columns:
+                        dlc[col] = dlc[col].astype(np.bytes_).astype("S50")                  
                     # string_cols = [col for col in dlc.columns if isinstance(dlc[col].iloc[2], str)]
                     # for col in string_cols:
                     #     misc[col] = misc[col].astype(np.bytes_).astype('S50')
@@ -1157,17 +1162,19 @@ class SessionCollection(list[Session]):
         
     #     return sc
     
-    def run_analysis(self, analysis: Callable[[Session], Session], max_workers: Optional[int] = None, analysis_kwargs: Optional[dict] = None) -> "SessionCollection":
+    def run_analysis(
+            self, analysis: Callable[[Session], Session], max_workers: Optional[int] = None, analysis_kwargs: Optional[dict] = None
+        ) -> "SessionCollection":
         """Run an analysis function on each session in this collection and return a new SessionCollection.
 
         Args:
             analysis: callable accepting a single session with optional additional keyword arguments and returning a new session
             max_workers: number of workers in the process pool for running analysis. If None, defaults to the number of CPUs on the machine.
             ana_kwargs: kwargs to pass to analysis callable
-        
+
         Returns:
             a new `SessionCollection` containing results of `analysis`
-        
+
         """
         futures: dict[Future[Session], str] = {}
         context = multiprocessing.get_context("spawn")
@@ -1188,7 +1195,7 @@ class SessionCollection(list[Session]):
                 # submit the task to the pool
                 f = executor.submit(analysis, s, **_analysis_kwargs)
                 futures[f] = s.metadata["blockname"]
-            
+
             # compile the new SessionCollection
             for f in tqdm(as_completed(futures), total=len(futures)):
                 try:
@@ -1198,7 +1205,7 @@ class SessionCollection(list[Session]):
                         f'Problem running analysis at "{futures[f]}":\n{traceback.format_exc()}\nThe session will be missing from the resultant SessionCollection!\n'
                     )
                     pass
-        
+                       
         return sc
 
     def map(self, action: Callable[[Session], Session]) -> "SessionCollection":

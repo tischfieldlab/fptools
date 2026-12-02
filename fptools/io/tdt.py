@@ -7,7 +7,6 @@ import tdt
 from .common import DataTypeAdaptor
 from .session import Session, Signal
 
-
 TDT_EXCLUDE_STREAMS = ["Fi1d", "Fi1r"]
 """List of stream names to exclude from loading.
 Used by load_tdt_block().

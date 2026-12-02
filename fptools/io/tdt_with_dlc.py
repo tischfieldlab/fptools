@@ -4,13 +4,14 @@ from typing import Optional
 from pathlib import Path
 
 import pandas as pd
+import numpy as np
 
 import tdt
 
 from .common import DataTypeAdaptor
 from .session import Session, Signal
 from .tdt import TDT_EXCLUDE_STREAMS, TDTLoader
-
+from .dlc import DLCLoader
 
 def has_neighboring_dlc_h5(tbk) -> bool:
     """Checks if the TBK file has a neighboring H5 file that looks like a DLC data output.
@@ -98,62 +99,64 @@ class FindTDTDLCBlocks:
 #     return items_out
 
 
-class DLCLoader:
-    def __init__(self, model_name: Optional[list[str]] = None, filtered_only: bool = True) -> None:
-        """Initialize this DLCLoader."""
-        self.model_name = model_name
-        self.filtered_only = filtered_only
+# class DLCLoader:
+#     def __init__(self, model_name: Optional[list[str]] = None, filtered_only: bool = True) -> None:
+#         """Initialize this DLCLoader."""
+#         self.model_name = model_name
+#         self.filtered_only = filtered_only
 
-    def __call__(self, session: Session, path: str) -> Session:
-        """Data Loader for DLC .h5 files in TDT blocks.
+#     def __call__(self, session: Session, path: str) -> Session:
+#         """Data Loader for DLC .h5 files in blocks.
 
-        Args:
-            session: the session for data to be loaded into
-            path: path to a TDT block folder containing DLC data
+#         Args:
+#             session: the session for data to be loaded into
+#             path: path to a block folder containing DLC data.
 
-        Returns:
-            Session object with data added
-        """
-        # find the dlc .h5 file
-        if self.model_name is None:
-            pattern = os.path.join(path, f"*DLC*.h5")
-            files = glob.glob(pattern)
+#         Returns:
+#             Session object with data added
+#         """
+#         # find the dlc .h5 file
+#         if self.model_name is None:
+#             pattern = os.path.join(path, f"*DLC*.h5")
+#             files = glob.glob(pattern)
 
-            if len(files) <= 0:
-                raise FileNotFoundError(f"Could not find any DLC files in block {session.name}!")
+#             if len(files) <= 0:
+#                 raise FileNotFoundError(f"Could not find any DLC files in block {session.name}!")
 
-            for file in files:
-                df = pd.read_hdf(file)
-                key = f"{df.columns[0][0]}"
-                df.columns = df.columns.droplevel(level=0).to_flat_index()
-                nparray = df.to_records(index=False)
+#             for file in files:
+#                 df = pd.read_hdf(file)
+#                 key = f"{df.columns[0][0]}"
+#                 df.columns = df.columns.droplevel(level=0).to_flat_index()
+#                 nframes = len(df)
+#                 nparray = df.to_records(index=False)
 
-                if "_filtered" in file:
-                    key += "_filtered"
-                    session.dlc[key] = nparray
-                else:
-                    if not self.filtered_only:
-                        key += "_unfiltered"
-                        session.dlc[key] = nparray
-        else:
-            for mn in self.model_name:
-                if self.filtered_only:
-                    pattern = os.path.join(path, f"*{mn}*_filtered.h5")
-                else:
-                    pattern = os.path.join(path, f"*{mn}*.h5")
-                files = glob.glob(pattern)
-                if len(files) <= 0:
-                    raise FileNotFoundError(f'Could not find any DLC files for model "{mn}" in block {session.name}!')
+#                 if "_filtered" in file:
+#                     key += "_filtered"
+#                     session.dlc[key] = nparray
+#                 else:
+#                     if not self.filtered_only:
+#                         key += "_unfiltered"
+#                         session.dlc[key] = nparray
+#         else:
+#             for mn in self.model_name:
+#                 if self.filtered_only:
+#                     pattern = os.path.join(path, f"*{mn}*_filtered.h5")
+#                 else:
+#                     pattern = os.path.join(path, f"*{mn}*.h5")
+#                 files = glob.glob(pattern)
+#                 if len(files) <= 0:
+#                     raise FileNotFoundError(f'Could not find any DLC files for model "{mn}" in block {session.name}!')
 
-                for file in files:
-                    df = pd.read_hdf(file)
-                    df.columns = df.columns.droplevel(level=0).to_flat_index()
-                    nparray = df.to_records(index=False)
-                    key = f"{mn}"
-                    if "_filtered" in file:
-                        key += "_filtered"
-                    else:
-                        key += "_unfiltered"
-                    session.dlc[key] = nparray
+#                 for file in files:
+#                     df = pd.read_hdf(file)
+#                     df.columns = df.columns.droplevel(level=0).to_flat_index()
+#                     nframes = len(df)
+#                     nparray = df.to_records(index=False)
+#                     key = f"{mn}"
+#                     if "_filtered" in file:
+#                         key += "_filtered"
+#                     else:
+#                         key += "_unfiltered"
+#                     session.dlc[key] = nparray
 
-        return session
+#         return session

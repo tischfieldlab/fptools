@@ -32,6 +32,7 @@ def find_ma_blocks(path: str, pattern: str = "*.txt") -> list[DataTypeAdaptor]:
         items_out.append(adapt)
     return items_out
 
+
 class FindMABlocks(DataLocator):
 
     def __call__(self, path: str) -> list[DataTypeAdaptor]:
@@ -162,7 +163,7 @@ def parse_ma_session(session: Session, path: str) -> Session:
             if key == "StartTime":
                 date_match = MPCDateStringRe.search(match.group(key))
                 if date_match is not None:
-                    (hour, min, sec) = [int(date_match.group(g)) for g in ["hour", "minute", "second"]]
+                    hour, min, sec = [int(date_match.group(g)) for g in ["hour", "minute", "second"]]
                     session.metadata["StartTime"] = datetime.time(hour, min, sec)
                     # date should be already read
                     session.metadata["StartDateTime"] = datetime.datetime.combine(
@@ -173,7 +174,7 @@ def parse_ma_session(session: Session, path: str) -> Session:
             if key == "EndTime":
                 date_match = MPCDateStringRe.search(match.group(key))
                 if date_match is not None:
-                    (hour, min, sec) = [int(date_match.group(g)) for g in ["hour", "minute", "second"]]
+                    hour, min, sec = [int(date_match.group(g)) for g in ["hour", "minute", "second"]]
                     session.metadata["EndTime"] = datetime.time(hour, min, sec)
                     # date should be already read
                     session.metadata["EndDateTime"] = datetime.datetime.combine(session.metadata["EndDate"], session.metadata["EndTime"])

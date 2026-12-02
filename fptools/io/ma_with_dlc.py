@@ -12,6 +12,7 @@ from .common import DataTypeAdaptor, Loader, DataLocator
 from .session import Session, Signal
 from .tdt_with_dlc import DLCLoader
 
+
 def find_ma_blocks(path: str, pattern: str = "*.txt") -> list[DataTypeAdaptor]:
     """Data Locator for med-associates files.
 
@@ -33,6 +34,7 @@ def find_ma_blocks(path: str, pattern: str = "*.txt") -> list[DataTypeAdaptor]:
         adapt.loaders.append(parse_ma_session)
         items_out.append(adapt)
     return items_out
+
 
 class FindMADLCBlocks(DataLocator):
 
@@ -70,6 +72,7 @@ class FindMADLCBlocks(DataLocator):
             items_out.append(adapt)
 
         return items_out
+
 
 def is_file_ma(path: str) -> bool:
     """Test if a file looks like a med-associates data file.
@@ -124,6 +127,7 @@ def _parse_line(line: str):
     return None, None
 
 class MALoader:
+
     
     # def __init__(
     #     self,
@@ -134,6 +138,7 @@ class MALoader:
     #     self.exclude_epocs = exclude_epocs or []
     #     self.exclude_scalars = exclude_scalars or []
     
+
     def __call__(self, session: Session, path: str) -> Session:
         """Data Loader for MA blocks.
 
@@ -145,6 +150,7 @@ class MALoader:
             Session object with data added
         """
         MPCDateStringRe = re.compile(r"\s*(?P<hour>[0-9]+):(?P<minute>[0-9]{2}):(?P<second>[0-9]{2})")
+
         
         # find the med associates .txt file
         found_files = list(glob.glob(os.path.join(path, "**", "*.txt"), recursive=True))
@@ -176,7 +182,7 @@ class MALoader:
                 if key == "StartTime":
                     date_match = MPCDateStringRe.search(match.group(key))
                     if date_match is not None:
-                        (hour, min, sec) = [int(date_match.group(g)) for g in ["hour", "minute", "second"]]
+                        hour, min, sec = [int(date_match.group(g)) for g in ["hour", "minute", "second"]]
                         session.metadata["StartTime"] = datetime.time(hour, min, sec)
                         # date should be already read
                         session.metadata["StartDateTime"] = datetime.datetime.combine(
@@ -187,7 +193,7 @@ class MALoader:
                 if key == "EndTime":
                     date_match = MPCDateStringRe.search(match.group(key))
                     if date_match is not None:
-                        (hour, min, sec) = [int(date_match.group(g)) for g in ["hour", "minute", "second"]]
+                        hour, min, sec = [int(date_match.group(g)) for g in ["hour", "minute", "second"]]
                         session.metadata["EndTime"] = datetime.time(hour, min, sec)
                         # date should be already read
                         session.metadata["EndDateTime"] = datetime.datetime.combine(session.metadata["EndDate"], session.metadata["EndTime"])
@@ -239,8 +245,9 @@ class MALoader:
                     # print(f'Setting "{match.group("name")}"={items}')
                     session.epocs[match.group("name")] = np.array(items)
                 line = file_object.readline()
-                
+
         return session
+
 
 def parse_ma_session(session: Session, path: str) -> Session:
     """Parse a session data file from MedAssociates.
@@ -278,7 +285,7 @@ def parse_ma_session(session: Session, path: str) -> Session:
             if key == "StartTime":
                 date_match = MPCDateStringRe.search(match.group(key))
                 if date_match is not None:
-                    (hour, min, sec) = [int(date_match.group(g)) for g in ["hour", "minute", "second"]]
+                    hour, min, sec = [int(date_match.group(g)) for g in ["hour", "minute", "second"]]
                     session.metadata["StartTime"] = datetime.time(hour, min, sec)
                     # date should be already read
                     session.metadata["StartDateTime"] = datetime.datetime.combine(
@@ -289,10 +296,12 @@ def parse_ma_session(session: Session, path: str) -> Session:
             if key == "EndTime":
                 date_match = MPCDateStringRe.search(match.group(key))
                 if date_match is not None:
-                    (hour, min, sec) = [int(date_match.group(g)) for g in ["hour", "minute", "second"]]
+                    hour, min, sec = [int(date_match.group(g)) for g in ["hour", "minute", "second"]]
                     session.metadata["EndTime"] = datetime.time(hour, min, sec)
                     # date should be already read
-                    session.metadata["EndDateTime"] = datetime.datetime.combine(session.metadata["EndDate"], session.metadata["EndTime"])
+                    session.metadata["EndDateTime"] = datetime.datetime.combine(
+                        session.metadata["EndDate"], session.metadata["EndTime"]
+                    )
 
             # extract Subject
             if key == "Subject":
@@ -341,4 +350,5 @@ def parse_ma_session(session: Session, path: str) -> Session:
                 # print(f'Setting "{match.group("name")}"={items}')
                 session.epocs[match.group("name")] = np.array(items)
             line = file_object.readline()
+            
     return session

@@ -11,6 +11,8 @@ from fptools.io import Session
 SignalList = list["str"]
 PairedSignalList = list[tuple[str, str]]
 
+DLCList = list["str"]
+
 
 def _flatten_paired_signals(signals: PairedSignalList) -> list[str]:
     return [s for pair in signals for s in pair]
