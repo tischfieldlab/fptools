@@ -28,10 +28,7 @@ class DLCInterpolation(ProcessorThatPlots):
         Returns:
             Session with the processing step applied.
         """
-        for dlc in self.dlcs:
-            df = session.dlc_dataframe[dlc]
-
-        pass
+        return session
 
     def plot(self, session: Session, ax: Axes):
         """Placeholder."""

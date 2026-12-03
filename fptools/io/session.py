@@ -653,11 +653,11 @@ class Session(object):
                     misc.columns = misc.columns.to_flat_index()
                     misc.rename(mapper=remove_non_letters, axis=1)
 
-                    for col in dlc.select_dtypes(include="object").columns:
-                        dlc[col] = dlc[col].apply(lambda x: ",".join(map(str, x)) if isinstance(x, (list, tuple)) else x)
+                    for col in misc.select_dtypes(include="object").columns:
+                        misc[col] = misc[col].apply(lambda x: ",".join(map(str, x)) if isinstance(x, (list, tuple)) else x)
 
-                    for col in dlc.select_dtypes(include="object").columns:
-                        dlc[col] = dlc[col].astype(np.bytes_).astype("S50")
+                    for col in misc.select_dtypes(include="object").columns:
+                        misc[col] = misc[col].astype(np.bytes_).astype("S50")
                     # string_cols = [col for col in dlc.columns if isinstance(dlc[col].iloc[2], str)]
                     # for col in string_cols:
                     #     misc[col] = misc[col].astype(np.bytes_).astype('S50')
@@ -1159,19 +1159,6 @@ class SessionCollection(list[Session]):
                     )
                     pass
 
-        return sc
-
-    def map(self, action: Callable[[Session], Session]) -> "SessionCollection":
-        """Apply a function to each session in this collection, returning a new collection with the results.
-
-        Args:
-            action: callable accepting a single session and returning a new session
-
-        Returns:
-            a new `SessionCollection` containing the results of `action`
-        """
-        sc = type(self)(action(item) for item in self)
-        sc.__meta_meta.update(**copy.deepcopy(self.__meta_meta))
         return sc
 
     def aggregate_signals(self, name: str, method: Union[None, str, np.ufunc, Callable[[np.ndarray], np.ndarray]] = "median") -> Signal:
