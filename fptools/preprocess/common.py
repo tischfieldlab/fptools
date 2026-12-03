@@ -7,9 +7,10 @@ from matplotlib.axes import Axes
 
 from fptools.io import Session
 
-
 SignalList = list["str"]
 PairedSignalList = list[tuple[str, str]]
+
+DLCList = list["str"]
 
 
 def _flatten_paired_signals(signals: PairedSignalList) -> list[str]:
