@@ -30,17 +30,17 @@ class Analysis(object):
 
     @property
     def nobs(self) -> int:
-        """Get this number of observations for this Analysis"""
+        """Get this number of observations for this Analysis."""
         return self.values.shape[0] if len(self.values.shape) > 1 else 1
 
     # TODO: to dataframe function
     def to_dataframe(self):
+        """Placeholder."""
         return
 
     # describe function
     def describe(self, as_str: bool = False, prefix: str = "") -> Union[str, None]:
-        """Describe this Analysis"""
-
+        """Describe this Analysis."""
         buffer = f"{prefix}{self.name}: \n"
         buffer += f"{prefix}    n_observations = {self.nobs}\n"
         buffer += f"{prefix}    units = {self.units}\n"

@@ -33,7 +33,6 @@ class FindDLCBlocks:
         Returns:
             list of DataTypeAdaptor, each adaptor corresponding to one session, of data to be loaded
         """
-
         matched_dirs = set()
         tank = Path(path)
 

@@ -9,11 +9,11 @@ class DLCInterpolation(ProcessorThatPlots):
     def __init__(self, dlcs: DLCList, maxframes: int = 2):
         """Initialize this Processor.
 
-        Interpolation performs a linear interpolation for all keypoints on presumed dropped frames inferred from interframe latencies, for frame drop events up to a maximum `maxframes` number of consecutive dropped frames. Any frame drop events that exceed this maximum will be left untouched.
+        Interpolation performs a linear interpolation for all keypoints on presumed dropped frames inferred from interframe latencies, for frame drop events up to a maximum  `maxframes` number of consecutive dropped frames. Any frame drop events that exceed this maximum will be left untouched.
 
         Args:
             dlcs: list of DLC data names to be processed
-            maxframes: maximum number of consecutive frames allowed to be interpolated
+            maxframes: maximum number of consecutive frames allowed to be interpolated.
         """
         self.dlcs = dlcs
         self.maxframes = maxframes
@@ -26,13 +26,13 @@ class DLCInterpolation(ProcessorThatPlots):
             session: the session to operate upon
 
         Returns:
-            Session with the processing step applied
+            Session with the processing step applied.
         """
-
         for dlc in self.dlcs:
             df = session.dlc_dataframe[dlc]
 
         pass
 
     def plot(self, session: Session, ax: Axes):
+        """Placeholder."""
         pass

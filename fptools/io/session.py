@@ -54,14 +54,14 @@ def decode_byteseq(x):
 
 
 def remove_non_letters(text: str) -> str:
-    """Remove all non-letter characters from a string
+    """Remove all non-letter characters from a string.
 
     Args:
         text: str to process
 
     Returns:
-        str containing only non-letter characters"""
-
+        str: containing only non-letter characters.
+    """
     return re.sub(r"[^a-zA-Z]", "", text)
 
 
@@ -177,7 +177,8 @@ class Session(object):
         Raises an error if the new epoc name already exists and `overwrite` is not True.
 
         Args:
-            epoc: 1D numpy array of epoc timestamps
+            arr: 1D numpy array of epoc timestamps
+            name: str name of new epoc
             overwrite: if True, allow overwriting a pre-existing epoc with the same name, if False, will raise error instead
         """
         if name in self.epocs and not overwrite:
@@ -270,6 +271,7 @@ class Session(object):
 
         Args:
             dlc: pd.DataFrame or structured numpy arrays, the DLC data to add to this Session
+            name: str name of new DLC data
             overwrite: if True, allow overwriting a pre-existing signal with the same name, if False, will raise instead.
         """
         if name in self.dlc and not overwrite:
@@ -301,7 +303,8 @@ class Session(object):
         Raises an error if the new analysis data name already exists and `overwrite` is not True.
 
         Args:
-            analysis: 1D numpy array of analysis data
+            arr: 1D numpy array of analysis data
+            name: str name of new Analysis
             overwrite: if True, allow overwriting a pre-existing analysis with the same name, if False, will raise error instead
         """
         if name in self.analysis and not overwrite:
@@ -332,12 +335,13 @@ class Session(object):
         self.analysis.pop(old_name)
 
     def add_misc(self, data: Any, name: str, overwrite: bool = False) -> None:
-        """Add Misc item to this Session
+        """Add Misc item to this Session.
 
         Raises an error if the new misc ite, already exists and `overwrite` is not True.
 
         Args:
             data: misc item
+            name: str name of new Misc data
             overwrite: if True, allow overwriting a pre-existing misc item with the same name, if False, will raise error instead
         """
         if name in self.misc and not overwrite:
@@ -429,6 +433,7 @@ class Session(object):
 
     def dlc_dataframe(self, id: Union[str, int] = 0) -> pd.DataFrame:
         """Fetch DLC data as a pandas dataframe.
+
         Args:
             id: identifier to select which dlc data to use in the dataframe. If str is provided, will access that named dlc data. If int is provided, will use the data from that index position among the dlc data.
 
@@ -489,6 +494,7 @@ class Session(object):
 
     def misc_dataframe(self, id: str) -> pd.DataFrame:
         """Fetch misc data as a pandas dataframe.
+
         Args:
             id: name of the misc item to load
 
@@ -584,7 +590,6 @@ class Session(object):
         Args:
             path: path where the data should be saved
         """
-
         with h5py.File(path, mode="w") as h5:
             # save name
             h5.create_dataset("/name", data=self.name)
