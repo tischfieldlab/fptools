@@ -27,12 +27,12 @@ class Analysis(object):
         # check for 1dness of values
         if self.values.ndim != 1:
             raise ValueError(f"values array must be 1-dimensional, but has {self.values.ndim} dimensions.")
-               
+
     @property
     def nobs(self) -> int:
         """Get this number of observations for this Analysis"""
         return self.values.shape[0] if len(self.values.shape) > 1 else 1
-    
+
     # TODO: to dataframe function
     def to_dataframe(self):
         return
@@ -50,4 +50,3 @@ class Analysis(object):
         else:
             print(buffer)
             return None
-        

@@ -128,7 +128,7 @@ def _parse_line(line: str):
 
 
 class MALoader:
-  
+
     # def __init__(
     #     self,
     #     exclude_epocs: Optional[list[str]] = None,
@@ -136,7 +136,7 @@ class MALoader:
     # ) -> None:
     #     """Initialize this MALoader."""
     #     self.exclude_epocs = exclude_epocs or []
-    #     self.exclude_scalars = exclude_scalars or []  
+    #     self.exclude_scalars = exclude_scalars or []
 
     def __call__(self, session: Session, path: str) -> Session:
         """Data Loader for MA blocks.
@@ -149,7 +149,7 @@ class MALoader:
             Session object with data added
         """
         MPCDateStringRe = re.compile(r"\s*(?P<hour>[0-9]+):(?P<minute>[0-9]{2}):(?P<second>[0-9]{2})")
-       
+
         # find the med associates .txt file
         found_files = list(glob.glob(os.path.join(path, "**", "*.txt"), recursive=True))
         filtered = list(filter(is_file_ma, found_files))
@@ -348,5 +348,5 @@ def parse_ma_session(session: Session, path: str) -> Session:
                 # print(f'Setting "{match.group("name")}"={items}')
                 session.epocs[match.group("name")] = np.array(items)
             line = file_object.readline()
-            
+
     return session
